@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Beauty Battle - Photo Competition</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      /* Navigation */
+      nav {
+        background: rgba(255, 255, 255, 0.95);
+        padding: 15px 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+      }
+
+      .nav-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        font-size: 1.8em;
+        font-weight: bold;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 15px;
+      }
+
+      .nav-btn {
+        background: none;
+        border: 2px solid #667eea;
+        color: #667eea;
+        padding: 10px 25px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1em;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+
+      .nav-btn:hover,
+      .nav-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .page {
+        display: none;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      header {
+        text-align: center;
+        color: white;
+        margin-bottom: 40px;
+      }
+
+      h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      /* Create Room Page */
+      .create-room-section {
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .participant-section {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-top: 30px;
+      }
+
+      .participant-box {
+        border: 2px solid #667eea;
+        padding: 25px;
+        border-radius: 10px;
+        background: #f8f9ff;
+      }
+
+      .participant-title {
+        color: #667eea;
+        font-weight: bold;
+        font-size: 1.2em;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+
+      input[type="text"],
+      input[type="file"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 1em;
+        margin-bottom: 15px;
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .upload-label {
+        display: block;
+        color: #666;
+        margin-bottom: 8px;
+        font-weight: 600;
+      }
+
+      .preview-small {
+        max-width: 100%;
+        max-height: 200px;
+        border-radius: 8px;
+        margin-top: 10px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .create-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 40px;
+        border: none;
+        border-radius: 25px;
+        font-size: 1.2em;
+        cursor: pointer;
+        margin-top: 30px;
+        width: 100%;
+        transition: transform 0.2s;
+      }
+
+      .create-btn:hover {
+        transform: scale(1.02);
+      }
+
+      .create-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* Rooms List */
+      .rooms-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+      }
+
+      .room-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        transition: transform 0.3s;
+        cursor: pointer;
+      }
+
+      .room-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      .room-title {
+        font-size: 1.3em;
+        color: #667eea;
+        font-weight: bold;
+        margin-bottom: 15px;
+        text-align: center;
+      }
+
+      .vs-section {
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        margin: 20px 0;
+      }
+
+      .participant-name {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 1.1em;
+      }
+
+      .vs-text {
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #764ba2;
+      }
+
+      .room-stats {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 2px solid #f0f0f0;
+      }
+
+      .stat-item {
+        text-align: center;
+      }
+
+      .stat-label {
+        color: #999;
+        font-size: 0.9em;
+      }
+
+      .stat-value {
+        color: #667eea;
+        font-size: 1.3em;
+        font-weight: bold;
+      }
+
+      .enter-btn {
+        background: #667eea;
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 15px;
+        font-size: 1em;
+        font-weight: 600;
+      }
+
+      .enter-btn:hover {
+        background: #764ba2;
+      }
+
+      /* Battle Room */
+      .battle-room {
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+
+      .battle-header {
+        text-align: center;
+        margin-bottom: 40px;
+      }
+
+      .battle-title {
+        font-size: 2em;
+        color: #667eea;
+        margin-bottom: 10px;
+      }
+
+      .contestants {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .contestant {
+        text-align: center;
+      }
+
+      .contestant-img {
+        width: 100%;
+        max-width: 400px;
+        height: 450px;
+        object-fit: cover;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        margin-bottom: 20px;
+      }
+
+      .contestant-name {
+        font-size: 1.5em;
+        font-weight: bold;
+        color: #667eea;
+        margin-bottom: 15px;
+      }
+
+      .vote-count {
+        font-size: 2.5em;
+        font-weight: bold;
+        color: #764ba2;
+        margin-bottom: 20px;
+      }
+
+      .vote-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 50px;
+        border: none;
+        border-radius: 30px;
+        font-size: 1.2em;
+        cursor: pointer;
+        transition: transform 0.2s;
+        font-weight: bold;
+      }
+
+      .vote-btn:hover {
+        transform: scale(1.05);
+      }
+
+      .vote-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      .vs-divider {
+        font-size: 3em;
+        font-weight: bold;
+        color: #764ba2;
+      }
+
+      .back-btn {
+        background: #999;
+        color: white;
+        padding: 10px 25px;
+        border: none;
+        border-radius: 20px;
+        cursor: pointer;
+        margin-bottom: 20px;
+      }
+
+      .back-btn:hover {
+        background: #666;
+      }
+
+      .voter-info {
+        background: #f8f9ff;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        text-align: center;
+      }
+
+      .voter-info input {
+        max-width: 400px;
+        margin: 10px auto;
+      }
+
+      .winner-badge {
+        background: gold;
+        color: #333;
+        padding: 8px 20px;
+        border-radius: 20px;
+        display: inline-block;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: white;
+      }
+
+      .empty-icon {
+        font-size: 5em;
+        margin-bottom: 20px;
+      }
+
+      @media (max-width: 768px) {
+        .participant-section {
+          grid-template-columns: 1fr;
+        }
+
+        .contestants {
+          grid-template-columns: 1fr;
+        }
+
+        .vs-divider {
+          transform: rotate(90deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="nav-container">
+        <div class="logo">👑 Beauty Battle</div>
+        <div class="nav-links">
+          <button class="nav-btn active" onclick="showPage('rooms')">
+            Rooms
+          </button>
+          <button class="nav-btn" onclick="showPage('create')">
+            Create Room
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <!-- Create Room Page -->
+      <div id="createPage" class="page">
+        <header>
+          <h1>Create Competition Room</h1>
+          <p>Set up a battle between two contestants</p>
+        </header>
+
+        <div class="create-room-section">
+          <div class="participant-section">
+            <div class="participant-box">
+              <div class="participant-title">👤 Contestant 1</div>
+              <label class="upload-label">Name</label>
+              <input type="text" id="name1" placeholder="Enter name" />
+
+              <label class="upload-label">Photo</label>
+              <input type="file" id="photo1" accept="image/*" />
+              <div id="preview1"></div>
+            </div>
+
+            <div class="participant-box">
+              <div class="participant-title">👤 Contestant 2</div>
+              <label class="upload-label">Name</label>
+              <input type="text" id="name2" placeholder="Enter name" />
+
+              <label class="upload-label">Photo</label>
+              <input type="file" id="photo2" accept="image/*" />
+              <div id="preview2"></div>
+            </div>
+          </div>
+
+          <button class="create-btn" id="createRoomBtn">
+            Create Battle Room 🎯
+          </button>
+        </div>
+      </div>
+
+      <!-- Rooms List Page -->
+      <div id="roomsPage" class="page active">
+        <header>
+          <h1>Active Battle Rooms</h1>
+          <p>Choose a room and vote for your favorite</p>
+        </header>
+
+        <div class="rooms-grid" id="roomsGrid"></div>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">🏆</div>
+          <p style="font-size: 1.3em; margin-bottom: 30px">
+            No battle rooms yet. Create the first one!
+          </p>
+          <button
+            class="nav-btn"
+            onclick="showPage('create')"
+            style="font-size: 1.1em; padding: 12px 30px"
+          >
+            Create First Room
+          </button>
+        </div>
+      </div>
+
+      <!-- Battle Room Page -->
+      <div id="battlePage" class="page">
+        <div class="battle-room">
+          <button class="back-btn" onclick="showPage('rooms')">
+            ← Back to Rooms
+          </button>
+
+          <div class="voter-info">
+            <label class="upload-label">Enter your name to vote</label>
+            <input type="text" id="voterName" placeholder="Your name" />
+          </div>
+
+          <div id="battleContent"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let rooms = [];
+      let currentRoomId = null;
+      let selectedPhotos = { photo1: null, photo2: null };
+
+      // File previews
+      document
+        .getElementById("photo1")
+        .addEventListener("change", (e) =>
+          handlePhotoSelect(e, "preview1", "photo1")
+        );
+      document
+        .getElementById("photo2")
+        .addEventListener("change", (e) =>
+          handlePhotoSelect(e, "preview2", "photo2")
+        );
+
+      function handlePhotoSelect(event, previewId, photoKey) {
+        const file = event.target.files[0];
+        if (file && file.type.startsWith("image/")) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            selectedPhotos[photoKey] = e.target.result;
+            document.getElementById(
+              previewId
+            ).innerHTML = `<img src="${e.target.result}" class="preview-small">`;
+          };
+          reader.readAsDataURL(file);
+        }
+      }
+
+      // Create Room
+      document.getElementById("createRoomBtn").addEventListener("click", () => {
+        const name1 = document.getElementById("name1").value.trim();
+        const name2 = document.getElementById("name2").value.trim();
+
+        if (!name1 || !name2) {
+          alert("Please enter both names!");
+          return;
+        }
+
+        if (!selectedPhotos.photo1 || !selectedPhotos.photo2) {
+          alert("Please upload both photos!");
+          return;
+        }
+
+        const room = {
+          id: Date.now(),
+          contestant1: {
+            name: name1,
+            photo: selectedPhotos.photo1,
+            votes: 0,
+            voters: [],
+          },
+          contestant2: {
+            name: name2,
+            photo: selectedPhotos.photo2,
+            votes: 0,
+            voters: [],
+          },
+          createdAt: new Date().toLocaleString(),
+        };
+
+        rooms.unshift(room);
+
+        // Reset form
+        document.getElementById("name1").value = "";
+        document.getElementById("name2").value = "";
+        document.getElementById("photo1").value = "";
+        document.getElementById("photo2").value = "";
+        document.getElementById("preview1").innerHTML = "";
+        document.getElementById("preview2").innerHTML = "";
+        selectedPhotos = { photo1: null, photo2: null };
+
+        alert("Room created successfully! 🎉");
+        showPage("rooms");
+      });
+
+      // Show Page
+      function showPage(page) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-btn")
+          .forEach((b) => b.classList.remove("active"));
+
+        if (page === "rooms") {
+          document.getElementById("roomsPage").classList.add("active");
+          document.querySelectorAll(".nav-btn")[0].classList.add("active");
+          renderRooms();
+        } else if (page === "create") {
+          document.getElementById("createPage").classList.add("active");
+          document.querySelectorAll(".nav-btn")[1].classList.add("active");
+        } else if (page === "battle") {
+          document.getElementById("battlePage").classList.add("active");
+          renderBattle();
+        }
+      }
+
+      // Render Rooms List
+      function renderRooms() {
+        const grid = document.getElementById("roomsGrid");
+        const emptyState = document.getElementById("emptyState");
+
+        if (rooms.length === 0) {
+          grid.style.display = "none";
+          emptyState.style.display = "block";
+          return;
+        }
+
+        grid.style.display = "grid";
+        emptyState.style.display = "none";
+
+        grid.innerHTML = rooms
+          .map((room) => {
+            const totalVotes = room.contestant1.votes + room.contestant2.votes;
+            return `
+                    <div class="room-card" onclick="enterRoom(${room.id})">
+                        <div class="room-title">⚔️ Battle Room</div>
+                        <div class="vs-section">
+                            <div class="participant-name">${
+                              room.contestant1.name
+                            }</div>
+                            <div class="vs-text">VS</div>
+                            <div class="participant-name">${
+                              room.contestant2.name
+                            }</div>
+                        </div>
+                        <div class="room-stats">
+                            <div class="stat-item">
+                                <div class="stat-label">Total Votes</div>
+                                <div class="stat-value">${totalVotes}</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-label">Created</div>
+                                <div class="stat-value" style="font-size: 0.9em;">${
+                                  room.createdAt.split(",")[0]
+                                }</div>
+                            </div>
+                        </div>
+                        <button class="enter-btn" onclick="event.stopPropagation(); enterRoom(${
+                          room.id
+                        })">
+                            Enter Room →
+                        </button>
+                    </div>
+                `;
+          })
+          .join("");
+      }
+
+      // Enter Room
+      function enterRoom(roomId) {
+        currentRoomId = roomId;
+        showPage("battle");
+      }
+
+      // Render Battle Room
+      function renderBattle() {
+        const room = rooms.find((r) => r.id === currentRoomId);
+        if (!room) return;
+
+        const totalVotes = room.contestant1.votes + room.contestant2.votes;
+        const winner =
+          room.contestant1.votes > room.contestant2.votes
+            ? room.contestant1
+            : room.contestant2.votes > room.contestant1.votes
+            ? room.contestant2
+            : null;
+
+        document.getElementById("battleContent").innerHTML = `
+                <div class="battle-header">
+                    <div class="battle-title">⚔️ ${room.contestant1.name} VS ${
+          room.contestant2.name
+        }</div>
+                    <p style="color: #666;">Total Votes: ${totalVotes}</p>
+                </div>
+
+                <div class="contestants">
+                    <div class="contestant">
+                        ${
+                          winner && winner.name === room.contestant1.name
+                            ? '<div class="winner-badge">👑 WINNER</div>'
+                            : ""
+                        }
+                        <img src="${
+                          room.contestant1.photo
+                        }" class="contestant-img">
+                        <div class="contestant-name">${
+                          room.contestant1.name
+                        }</div>
+                        <div class="vote-count">${
+                          room.contestant1.votes
+                        } votes</div>
+                        <button class="vote-btn" onclick="vote(${
+                          room.id
+                        }, 1)">Vote 💖</button>
+                    </div>
+
+                    <div class="vs-divider">VS</div>
+
+                    <div class="contestant">
+                        ${
+                          winner && winner.name === room.contestant2.name
+                            ? '<div class="winner-badge">👑 WINNER</div>'
+                            : ""
+                        }
+                        <img src="${
+                          room.contestant2.photo
+                        }" class="contestant-img">
+                        <div class="contestant-name">${
+                          room.contestant2.name
+                        }</div>
+                        <div class="vote-count">${
+                          room.contestant2.votes
+                        } votes</div>
+                        <button class="vote-btn" onclick="vote(${
+                          room.id
+                        }, 2)">Vote 💖</button>
+                    </div>
+                </div>
+            `;
+      }
+
+      // Vote Function - PREVENTS DUPLICATE VOTES
+      function vote(roomId, contestantNum) {
+        const voterName = document.getElementById("voterName").value.trim();
+
+        // Step 1: Check if voter entered their name
+        if (!voterName) {
+          alert("⚠️ Please enter your name to vote!");
+          document.getElementById("voterName").focus();
+          return;
+        }
+
+        const room = rooms.find((r) => r.id === roomId);
+        if (!room) return;
+
+        // Step 2: CRITICAL CHECK - Has this person already voted in THIS room?
+        const votedForContestant1 = room.contestant1.voters.includes(voterName);
+        const votedForContestant2 = room.contestant2.voters.includes(voterName);
+        const alreadyVoted = votedForContestant1 || votedForContestant2;
+
+        // Step 3: If already voted, BLOCK the vote and show message
+        if (alreadyVoted) {
+          alert(
+            "🚫 You have already voted in this room! You can only vote once per room."
+          );
+          return; // EXIT - No vote will be counted
+        }
+
+        // Step 4: Vote is valid - Record it
+        if (contestantNum === 1) {
+          room.contestant1.votes++;
+          room.contestant1.voters.push(voterName); // Save voter name
+        } else {
+          room.contestant2.votes++;
+          room.contestant2.voters.push(voterName); // Save voter name
+        }
+
+        alert(
+          `✅ Vote recorded for ${
+            contestantNum === 1 ? room.contestant1.name : room.contestant2.name
+          }! 🎉`
+        );
+        renderBattle();
+      }
+
+      // Initial render
+      renderRooms();
+    </script>
+  </body>
+</html>
